@@ -319,8 +319,8 @@ body {
 .tag-insurance { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .tag-pension { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
 .tag-callput { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
-.tag-roc-decl { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; }
-.tag-roc-ex { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+.tag-roc-decl { background: rgba(20, 184, 166, 0.16); color: #fb7185; }
+.tag-roc-ex { background: rgba(244, 63, 94, 0.16); color: #2dd4bf; }
 
 .event-name {
   font-size: 14px;
@@ -431,8 +431,8 @@ function getThirdFriday(year, monthIndex) {
 
 function renderMonthlyYieldEventsWidget() {
   const todayStart = getTodayStart();
-  const windowEnd = new Date(todayStart.getFullYear(), todayStart.getMonth() + 2, todayStart.getDate());
-
+  const windowEnd = new Date(todayStart.getFullYear(), todayStart.getMonth() + 1, todayStart.getDate());
+// todayStart.getMonth() + 2 for 2 months events
   const events = [];
   // Scan surrounding months (-1 to +3) so events near month boundaries are captured
   for (let offset = -1; offset <= 3; offset++) {
@@ -451,13 +451,13 @@ function renderMonthlyYieldEventsWidget() {
     const monthEvents = [
       {
         date: rocDeclarationDate,
-        category: "$ROC",
+        category: "$ROC (Sell QQQI)",
         tagClass: "tag-roc-decl",
         title: "$ROC Dividend Declaration (Tue)"
       },
       {
         date: rocExDividendDate,
-        category: "$ROC",
+        category: "$ROC (Re-Entry QQQI)",
         tagClass: "tag-roc-ex",
         title: "$ROC Ex-Dividend (Wed)"
       },
@@ -488,7 +488,7 @@ function renderMonthlyYieldEventsWidget() {
 
   widget.innerHTML = `
     <div class="events-widget-header">
-      <span class="events-widget-title">⚡ Monthly Yield Cycle — Next 2 Months ($CALL | $PUT & $ROC)</span>
+      <span class="events-widget-title">⚡ Monthly Yield Cycle ($CALL | $PUT & $ROC)</span>
       <span class="events-widget-date">Through ${windowEndFormatted}</span>
     </div>
     <div class="events-list">
@@ -503,12 +503,12 @@ function renderMonthlyYieldEventsWidget() {
 function renderUpcomingEventsWidget() {
   // Month is 0-indexed (0 = Jan, 5 = Jun, 6 = Jul, 9 = Oct, 10 = Nov, 11 = Dec)
   const recurringSchedule = [
-    { month: 5,  day: 10, category: "Pension Fund",  tagClass: "tag-pension",   title: "Semi-Annual Review & Rebalance" },
-    { month: 6,  day: 15, category: "CMC² Casino",   tagClass: "tag-casino",    title: "MACD Entry / Cycle Window" },
-    { month: 9,  day: 1,  category: "CMC² Casino",   tagClass: "tag-casino",    title: "MACD Entry / Cycle Window" },
-    { month: 10, day: 28, category: "Pension Fund",  tagClass: "tag-pension",   title: "Semi-Annual Review & Rebalance" },
+    { month: 5,  day: 10, category: "Pension Fund",  tagClass: "tag-pension",   title: "Mid Year CPF Review & NLT Reinvest" },
+    { month: 6,  day: 15, category: "CMC² Casino",   tagClass: "tag-casino",    title: "Jul MACD Exit Window" },
+    { month: 9,  day: 1,  category: "CMC² Casino",   tagClass: "tag-casino",    title: "Oct MACD Entry Window" },
+    { month: 10, day: 28, category: "Pension Fund",  tagClass: "tag-pension",   title: "Year End CPF Review & NLT Reinvest" },
     // One-off dated item (0-indexed month: 11 = December, year: 2027 -> 15 Dec 2027)
-    { year: 2027, month: 10, day: 30, category: "P&L Insurance", tagClass: "tag-insurance", title: "Sail Tenancy Review & Renewal" }
+    { year: 2027, month: 10, day: 30, category: "P&L Insurance", tagClass: "tag-insurance", title: "Sail Tenancy Renewal" }
   ];
 
   const todayStart = getTodayStart();
@@ -559,7 +559,7 @@ const bookmarkGroups = [
     ]
   },
   {
-    title: "🍀🍀 Yield Operations (Monthly) 💰💰",
+    title: "🍀🍀 Yield Operations 💰💰",
     bookmarks: [
       ["https://docs.google.com/spreadsheets/d/1oOUFGaLJBh1KAAYTuQPi5vTryEFR4woqZCqQTvFM8Lc/edit?gid=1813871616", "🎲 $CALL | 🏛️ $PUT"],
       ["https://docs.google.com/spreadsheets/d/1eKWk09uvkOsF4R0sVNyJTU-TiJP4th4Om_4eYKq-eGM/edit?gid=1256529310", "$ROC"]
@@ -567,7 +567,7 @@ const bookmarkGroups = [
     insertMonthlyYieldWidgetAfter: true
   },
   {
-    title: "🍀🍀🍀🍀 Capital Management (Semi-Annual) 💰💰💰💰",
+    title: "🍀🍀🍀🍀 Capital Management 💰💰💰💰",
     bookmarks: [],
     insertEventsWidgetAfter: true
   },
