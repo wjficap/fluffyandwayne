@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon-32x32.png" type="image/png">
+<title>Funds</title>
+
+<style>
+:root {
+  --bg-main: #090d16;
+  --bg-card: #131b2e;
+  --bg-card-hover: #1c2742;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 174, 0, 0.45);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-gold: #fbbf24;
+  --accent-emerald: #10b981;
+  --accent-orange: #f97316;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 24px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.main-wrapper {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --- Market Times Section --- */
+.market-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.market {
+  padding: 18px 22px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.market:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Market Open (Warm Gold Tint) */
+.market.open {
+  background: linear-gradient(145deg, #fef08a, #fde047);
+  border-color: #eab308;
+}
+.market.open h3 { color: #1e293b; }
+.market.open .time { color: #0f172a; }
+.market.open .countdown { color: #15803d; }
+
+/* Market Closed / Holiday (Sleek Slate) */
+.market.closed, .market.holiday {
+  background: var(--bg-card);
+}
+.market.closed h3, .market.holiday h3 { color: var(--text-secondary); }
+.market.closed .time, .market.holiday .time { color: var(--text-primary); }
+.market.closed .countdown { color: var(--accent-orange); }
+.market.holiday .countdown { color: #64748b; }
+
+.market h3 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.market .time {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+
+.market .countdown {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Section Separators (Flexbox prevents text/line overlap) --- */
+.separator {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0 18px;
+}
+
+.separator:first-child {
+  margin-top: 8px;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+.separator span {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  letter-spacing: 0.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.group-header-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 32px 0 18px;
+}
+
+.group-header-row .separator {
+  margin: 0;
+  flex: 1;
+}
+
+.open-all-btn {
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.open-all-btn:hover {
+  background: var(--accent-gold);
+  color: #090d16;
+  border-color: var(--accent-gold);
+}
+
+/* --- Containers & Bookmark Tiles --- */
+#bookmarkContainer,
+#bookmarkContainer2 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bookmark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.bookmark {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.bookmark:hover {
+  transform: translateY(-4px);
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+
+.bookmark img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.bookmark span {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* --- Events Widgets --- */
+.events-widget {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.events-widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.events-widget-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.events-widget-date {
+  font-size: 12px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  gap: 12px;
+  transition: background 0.15s ease;
+}
+
+.event-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.event-row.urgent {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.06);
+}
+
+.event-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.event-date-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  padding: 4px 10px;
+  border-radius: 6px;
+  min-width: 138px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tag-casino { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.tag-insurance { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.tag-pension { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.tag-callput { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+.tag-roc-decl { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; }
+.tag-roc-ex { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+.event-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.event-countdown {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-row.urgent .event-countdown {
+  color: var(--accent-gold);
+}
+
+@media (max-width: 600px) {
+  .separator span { white-space: normal; font-size: 14px; }
+  .event-row { flex-direction: column; align-items: flex-start; }
+  .event-countdown { align-self: flex-end; }
+}
+</style>
+</head>
+
+<body>
+<div class="main-wrapper">
+
+  <div class="market-times">
+    <div class="market" id="nyse">
+      <h3>New York</h3>
+      <div class="time" id="ny-time">--:--:--</div>
+      <div class="countdown" id="ny-countdown">Loading...</div>
+    </div>
+    <div class="market" id="lse">
+      <h3>London</h3>
+      <div class="time" id="london-time">--:--:--</div>
+      <div class="countdown" id="lse-countdown">Loading...</div>
+    </div>
+    <div class="market" id="sgx">
+      <h3>Singapore</h3>
+      <div class="time" id="sg-time">--:--:--</div>
+      <div class="countdown" id="sg-countdown">Loading...</div>
+    </div>
+  </div>
+
+  <div id="bookmarkContainer"></div>
+  <div id="bookmarkContainer2"></div>
+
+</div>
+
+<script>
+const genericFavicon = "/favicon-32x32.png";
+
+function getFaviconUrl(url) {
+  try {
+    return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=64`;
+  } catch {
+    return genericFavicon;
+  }
+}
+
+function getTodayStart() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function formatCountdown(diffDays) {
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  return `In ${diffDays} days`;
+}
+
+function buildEventRowsHtml(events) {
+  if (!events.length) {
+    return `<div class="event-row"><span class="event-name">No scheduled events in this window.</span></div>`;
+  }
+
+  return events.map(ev => {
+    const dateStr = ev.date.toLocaleDateString("en-GB", {
+      weekday: "short", day: "2-digit", month: "short", year: "numeric"
+    });
+    const countdownLabel = formatCountdown(ev.diffDays);
+    const isUrgent = ev.diffDays <= 14 ? "urgent" : "";
+
+    return `
+      <div class="event-row ${isUrgent}">
+        <div class="event-left">
+          <span class="event-date-badge">${dateStr}</span>
+          <span class="event-tag ${ev.tagClass}">${ev.category}</span>
+          <span class="event-name">${ev.title}</span>
+        </div>
+        <span class="event-countdown">${countdownLabel}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+// ==================== MONTHLY YIELD EVENTS WIDGET ====================
+function getThirdFriday(year, monthIndex) {
+  const firstDay = new Date(year, monthIndex, 1);
+  const dayOfWeek = firstDay.getDay(); // 0 = Sun ... 5 = Fri
+  const firstFridayDay = 1 + ((5 - dayOfWeek + 7) % 7);
+  return new Date(year, monthIndex, firstFridayDay + 14);
+}
+
+function renderMonthlyYieldEventsWidget() {
+  const todayStart = getTodayStart();
+  const windowEnd = new Date(todayStart.getFullYear(), todayStart.getMonth() + 2, todayStart.getDate());
+
+  const events = [];
+  // Scan surrounding months (-1 to +3) so events near month boundaries are captured
+  for (let offset = -1; offset <= 3; offset++) {
+    const targetMonthDate = new Date(todayStart.getFullYear(), todayStart.getMonth() + offset, 1);
+    const y = targetMonthDate.getFullYear();
+    const m = targetMonthDate.getMonth();
+
+    const opexDate = getThirdFriday(y, m);
+    const opexDay = opexDate.getDate();
+
+    // $ROC: if Opex > 18th, same week Tue (-3) & Wed (-2); else following week Tue (+4) & Wed (+5)
+    const weekShift = opexDay >= 18 ? 0 : 7;
+    const rocDeclarationDate = new Date(y, m, opexDay - 3 + weekShift);
+    const rocExDividendDate = new Date(y, m, opexDay - 2 + weekShift);
+
+    const monthEvents = [
+      {
+        date: rocDeclarationDate,
+        category: "$ROC",
+        tagClass: "tag-roc-decl",
+        title: "$ROC Dividend Declaration (Tue)"
+      },
+      {
+        date: rocExDividendDate,
+        category: "$ROC",
+        tagClass: "tag-roc-ex",
+        title: "$ROC Ex-Dividend (Wed)"
+      },
+      {
+        date: opexDate,
+        category: "$CALL | $PUT",
+        tagClass: "tag-callput",
+        title: "Monthly Options Expiration / Opex (3rd Fri)"
+      }
+    ];
+
+    monthEvents.forEach(ev => {
+      if (ev.date >= todayStart && ev.date <= windowEnd) {
+        const diffDays = Math.round((ev.date - todayStart) / 86400000);
+        events.push({ ...ev, diffDays });
+      }
+    });
+  }
+
+  events.sort((a, b) => a.date - b.date);
+
+  const widget = document.createElement("div");
+  widget.className = "events-widget";
+
+  const windowEndFormatted = windowEnd.toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric"
+  });
+
+  widget.innerHTML = `
+    <div class="events-widget-header">
+      <span class="events-widget-title">⚡ Monthly Yield Cycle — Next 2 Months ($CALL | $PUT & $ROC)</span>
+      <span class="events-widget-date">Through ${windowEndFormatted}</span>
+    </div>
+    <div class="events-list">
+      ${buildEventRowsHtml(events)}
+    </div>
+  `;
+
+  return widget;
+}
+
+// ==================== UPCOMING CYCLE EVENTS WIDGET ====================
+function renderUpcomingEventsWidget() {
+  // Month is 0-indexed (0 = Jan, 5 = Jun, 6 = Jul, 9 = Oct, 10 = Nov, 11 = Dec)
+  const recurringSchedule = [
+    { month: 5,  day: 10, category: "Pension Fund",  tagClass: "tag-pension",   title: "Semi-Annual Review & Rebalance" },
+    { month: 6,  day: 15, category: "CMC² Casino",   tagClass: "tag-casino",    title: "MACD Entry / Cycle Window" },
+    { month: 9,  day: 1,  category: "CMC² Casino",   tagClass: "tag-casino",    title: "MACD Entry / Cycle Window" },
+    { month: 10, day: 28, category: "Pension Fund",  tagClass: "tag-pension",   title: "Semi-Annual Review & Rebalance" },
+    // One-off dated item (0-indexed month: 11 = December, year: 2027 -> 15 Dec 2027)
+    { year: 2027, month: 10, day: 30, category: "P&L Insurance", tagClass: "tag-insurance", title: "Sail Tenancy Review & Renewal" }
+  ];
+
+  const todayStart = getTodayStart();
+  const currentYear = todayStart.getFullYear();
+
+  const occurrences = [];
+  recurringSchedule.forEach(item => {
+    const targetYears = item.year != null ? [item.year] : [currentYear, currentYear + 1];
+    targetYears.forEach(yr => {
+      const eventDate = new Date(yr, item.month, item.day);
+      if (eventDate >= todayStart) {
+        const diffDays = Math.round((eventDate - todayStart) / 86400000);
+        occurrences.push({ ...item, date: eventDate, diffDays });
+      }
+    });
+  });
+
+  occurrences.sort((a, b) => a.date - b.date);
+  const nextFive = occurrences.slice(0, 5);
+
+  const widget = document.createElement("div");
+  widget.className = "events-widget";
+
+  const todayFormatted = todayStart.toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric"
+  });
+
+  widget.innerHTML = `
+    <div class="events-widget-header">
+      <span class="events-widget-title">📅 Next 5 Scheduled Cycle Events</span>
+      <span class="events-widget-date">As of ${todayFormatted}</span>
+    </div>
+    <div class="events-list">
+      ${buildEventRowsHtml(nextFive)}
+    </div>
+  `;
+
+  return widget;
+}
+
+// ==================== BOOKMARKS 1 ====================
+const bookmarkGroups = [
+  {
+    title: "Overview",
+    bookmarks: [
+      ["https://docs.google.com/spreadsheets/d/12Cp4o9yLMVKRsb57fNG-UYESj2huF5E2hg8iXI1W41A/edit?gid=0", "NAV"],
+      ["https://docs.google.com/spreadsheets/d/1VylQGw-ucq-fkypk2a3IW_5GJ8whKcVE1yiUPUmUa7E/edit?gid=1242144670", "Opex & BigTix"]
+    ]
+  },
+  {
+    title: "🍀🍀 Yield Operations (Monthly) 💰💰",
+    bookmarks: [
+      ["https://docs.google.com/spreadsheets/d/1oOUFGaLJBh1KAAYTuQPi5vTryEFR4woqZCqQTvFM8Lc/edit?gid=1813871616", "🎲 $CALL | 🏛️ $PUT"],
+      ["https://docs.google.com/spreadsheets/d/1eKWk09uvkOsF4R0sVNyJTU-TiJP4th4Om_4eYKq-eGM/edit?gid=1256529310", "$ROC"]
+    ],
+    insertMonthlyYieldWidgetAfter: true
+  },
+  {
+    title: "🍀🍀🍀🍀 Capital Management (Semi-Annual) 💰💰💰💰",
+    bookmarks: [],
+    insertEventsWidgetAfter: true
+  },
+  {
+    title: "🎲 CMC² Casino | ⛰️ ROC Assets | 🕰️ Pension Fund",
+    bookmarks: [
+      ["https://docs.google.com/spreadsheets/d/1nzR-kc5mptVdLETS-GZMF40CDMSfy7sp0F1A5R98DVg/edit?gid=1700701942", "FαR Model_S"],
+      ["https://docs.google.com/spreadsheets/d/1eKWk09uvkOsF4R0sVNyJTU-TiJP4th4Om_4eYKq-eGM/edit?gid=1256529310", "ROC Assets"],
+      ["https://docs.google.com/spreadsheets/d/1hpRVml3tFMYXrvKLq_vkW462K2sRuqDhOsFVm36gMT4/edit?gid=723408462", "Pension Fund"]
+    ]
+  },
+  {
+    title: "🏛️ P&L Insurance",
+    bookmarks: [
+      ["https://docs.google.com/spreadsheets/d/1o-ixQ3JMQhL6EPBkOSaB_sghOZ8TmIvzU1uwfhOnQKs/edit?gid=1700701942", "ΘST Model_T"],
+      ["https://docs.google.com/spreadsheets/d/1JbtanV0T05Csp-dFvf2dpckkrRUTW_p0zAP3UgGe1f4/edit?gid=1256529310", "EIF"],
+      ["https://docs.google.com/spreadsheets/d/1G985V27a1ZgdyhMgLRXrlAw6LuelfWeSVIYb-LWpZYw/edit?gid=1311830327", "SAIL"]
+    ]
+  }
+];
+
+const container = document.getElementById("bookmarkContainer");
+bookmarkGroups.forEach(group => {
+  const sep = document.createElement("div");
+  sep.className = "separator";
+  sep.innerHTML = `<span>${group.title}</span>`;
+  container.appendChild(sep);
+
+  if (group.bookmarks.length > 0) {
+    const grid = document.createElement("div");
+    grid.className = "bookmark-grid";
+
+    group.bookmarks.forEach(([url, name]) => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "bookmark";
+
+      const img = document.createElement("img");
+      img.src = getFaviconUrl(url);
+      img.alt = name;
+      img.onerror = () => { img.src = genericFavicon; };
+
+      const span = document.createElement("span");
+      span.textContent = name;
+
+      a.appendChild(img);
+      a.appendChild(span);
+      grid.appendChild(a);
+    });
+    container.appendChild(grid);
+  }
+
+  if (group.insertMonthlyYieldWidgetAfter) {
+    container.appendChild(renderMonthlyYieldEventsWidget());
+  }
+
+  if (group.insertEventsWidgetAfter) {
+    container.appendChild(renderUpcomingEventsWidget());
+  }
+});
+
+// ==================== BOOKMARKS 2 ====================
+const bookmarkGroups2 = [
+  {
+    title: "Global News",
+    bookmarks: [
+      ["https://www.reuters.com/world/asia-pacific/", "Reuters"],
+      ["https://www.bloomberg.com/asia", "Bloomberg"],
+      ["https://www.cnbc.com/world/?region=world&region=usa", "CNBC"]
+    ]
+  },
+  {
+    title: "Local Papers",
+    bookmarks: [
+      ["https://www.channelnewsasia.com/singapore", "CNA-Singapore"],
+      ["https://www.straitstimes.com/breaking-news", "ST-Breaking"],
+      ["https://www.businesstimes.com.sg/breaking-news", "BT-Breaking"]
+    ]
+  },
+  {
+    title: "Models (Google Sheets)",
+    bookmarks: [
+      ["https://docs.google.com/spreadsheets/d/1nzR-kc5mptVdLETS-GZMF40CDMSfy7sp0F1A5R98DVg/edit?gid=1700701942", "Model_S 💹"],
+      ["https://docs.google.com/spreadsheets/d/12IIOPBnTtWcybyF23WwKZiPbmzMAW2gUudYgRLa9wmw/edit?gid=1700701942", "Model_R 💹"],
+      ["https://docs.google.com/spreadsheets/d/1o-ixQ3JMQhL6EPBkOSaB_sghOZ8TmIvzU1uwfhOnQKs/edit?gid=1700701942", "Model_T 💹"]
+    ]
+  },
+  {
+    title: "Models (X)",
+    bookmarks: [
+      ["https://x.com/FearAtRisk", "Model_S"],
+      ["https://x.com/CleanLineTrade2", "Model_R"],
+      ["https://x.com/CleanLineAlpha", "Model_T"]
+    ]
+  }
+];
+
+const container2 = document.getElementById("bookmarkContainer2");
+
+bookmarkGroups2.forEach(group => {
+  const headerRow = document.createElement("div");
+  headerRow.className = "group-header-row";
+
+  const sep2 = document.createElement("div");
+  sep2.className = "separator";
+  sep2.innerHTML = `<span>${group.title}</span>`;
+
+  const openAllBtn = document.createElement("button");
+  openAllBtn.textContent = "Open All ↗";
+  openAllBtn.className = "open-all-btn";
+  openAllBtn.onclick = () => {
+    group.bookmarks.forEach(([url]) => window.open(url, "_blank", "noopener,noreferrer"));
+  };
+
+  headerRow.appendChild(sep2);
+  headerRow.appendChild(openAllBtn);
+  container2.appendChild(headerRow);
+
+  const grid2 = document.createElement("div");
+  grid2.className = "bookmark-grid";
+
+  group.bookmarks.forEach(([url, name]) => {
+    const a2 = document.createElement("a");
+    a2.href = url;
+    a2.target = "_blank";
+    a2.rel = "noopener noreferrer";
+    a2.className = "bookmark";
+
+    const img2 = document.createElement("img");
+    img2.src = getFaviconUrl(url);
+    img2.alt = name;
+    img2.onerror = () => { img2.src = genericFavicon; };
+
+    const span2 = document.createElement("span");
+    span2.textContent = name;
+
+    a2.appendChild(img2);
+    a2.appendChild(span2);
+    grid2.appendChild(a2);
+  });
+  container2.appendChild(grid2);
+});
+
+// ==================== MARKET TIMES ====================
+function getTimeInTimeZone(timeZone) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+    hourCycle: 'h23'
+  }).formatToParts(now);
+  const values = {};
+  parts.forEach(p => { values[p.type] = parseInt(p.value, 10); });
+  return new Date(values.year, values.month - 1, values.day, values.hour, values.minute, values.second);
+}
+
+function formatTime(timeZone) {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone
+  }).format(new Date());
+}
+
+function getNextOpenDate(d, openHour, openMin) {
+  const nextOpen = new Date(d.getFullYear(), d.getMonth(), d.getDate(), openHour, openMin, 0, 0);
+  if (d.getDay() === 0 || d.getDay() === 6 || d >= nextOpen) {
+    do {
+      nextOpen.setDate(nextOpen.getDate() + 1);
+    } while (nextOpen.getDay() === 0 || nextOpen.getDay() === 6);
+  }
+  return nextOpen;
+}
+
+function getCountdown(timeZone, openHour, openMin, closeHour, closeMin) {
+  const d = getTimeInTimeZone(timeZone);
+  const day = d.getDay();
+  const openTime = new Date(d);
+  openTime.setHours(openHour, openMin, 0, 0);
+  const closeTime = new Date(d);
+  closeTime.setHours(closeHour, closeMin, 0, 0);
+  let statusText = '', className = '';
+
+  if (day === 0 || day === 6) {
+    const nextOpen = getNextOpenDate(d, openHour, openMin);
+    const diff = nextOpen - d;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    statusText = `Opens in ${h}h ${m}m`;
+    className = 'holiday';
+  } else if (d < openTime) {
+    const diff = openTime - d;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    statusText = `Opens in ${h}h ${m}m`;
+    className = 'closed';
+  } else if (d >= openTime && d <= closeTime) {
+    const diff = closeTime - d;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    statusText = `Closes in ${h}h ${m}m`;
+    className = 'open';
+  } else {
+    const nextOpen = getNextOpenDate(d, openHour, openMin);
+    const diff = nextOpen - d;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    statusText = `Opens in ${h}h ${m}m`;
+    className = 'closed';
+  }
+  return { statusText, className };
+}
+
+function updateTimes() {
+  const markets = [
+    { idTime: 'ny-time', idCount: 'ny-countdown', tz: 'America/New_York', open: [9, 30], close: [16, 0] },
+    { idTime: 'london-time', idCount: 'lse-countdown', tz: 'Europe/London', open: [8, 0], close: [16, 30] },
+    { idTime: 'sg-time', idCount: 'sg-countdown', tz: 'Asia/Singapore', open: [9, 0], close: [17, 0] }
+  ];
+  markets.forEach(m => {
+    const timeEl = document.getElementById(m.idTime);
+    const countdownEl = document.getElementById(m.idCount);
+    const marketCard = countdownEl.parentElement;
+    timeEl.textContent = formatTime(m.tz);
+    const { statusText, className } = getCountdown(m.tz, m.open[0], m.open[1], m.close[0], m.close[1]);
+    countdownEl.textContent = statusText;
+    marketCard.classList.remove('open', 'closed', 'holiday');
+    marketCard.classList.add(className);
+  });
+}
+
+setInterval(updateTimes, 1000);
+updateTimes();
+</script>
+
+</body>
+</html>
