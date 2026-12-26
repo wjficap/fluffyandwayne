@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fast Blog Studio &amp; Reader</title>
+  <style>
+    /* 1. Daylight Paper (Default - Warm, Low Glare, Older-Eyes Friendly) */
+    :root,
+    body.theme-daylight-paper {
+      --scheme: light;
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --surface-hover: #f0ebe0;
+      --nav-bg: #ebe5d8;
+      --nav-text: #181a1f;
+      --nav-border: #d5ccb8;
+      --nav-btn-bg: #fffdf9;
+      --nav-btn-hover: #e6dfd0;
+      --text: #181a1f;
+      --muted: #4b5563;
+      --accent: #0f5c8a;
+      --accent-hover: #0a4468;
+      --accent-contrast: #ffffff;
+      --border: #d5ccb8;
+      --danger: #b91c1c;
+      --danger-bg: rgba(185, 28, 28, 0.10);
+      --success: #047857;
+      --code-bg: rgba(15, 92, 138, 0.09);
+      --card-shadow: 0 2px 10px rgba(24, 26, 31, 0.07);
+      --grid-cols: repeat(auto-fill, minmax(290px, 1fr));
+      --card-radius: 10px;
+      --heading-font: Georgia, "Times New Roman", serif;
+    }
+
+    /* 2. High-Contrast Daylight (Low-Vision / Bright Sun) */
+    body.theme-daylight-contrast {
+      --scheme: light;
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --nav-bg: #e7e5e4;
+      --nav-text: #09090b;
+      --nav-border: #52525b;
+      --nav-btn-bg: #ffffff;
+      --nav-btn-hover: #d4d4d8;
+      --text: #09090b;
+      --muted: #27272a;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-contrast: #ffffff;
+      --border: #52525b;
+      --danger: #991b1b;
+      --danger-bg: rgba(153, 27, 27, 0.12);
+      --success: #065f46;
+      --code-bg: rgba(29, 78, 216, 0.10);
+      --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+      --grid-cols: repeat(auto-fill, minmax(290px, 1fr));
+      --card-radius: 8px;
+      --heading-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* 3. Warm Sepia / E-Reader (Darker) */
+    body.theme-sepia {
+      --scheme: light;
+      --bg: #d9cbb0;
+      --surface: #e8dcc4;
+      --surface-hover: #d3c2a3;
+      --nav-bg: #c9b796;
+      --nav-text: #241b13;
+      --nav-border: #a99572;
+      --nav-btn-bg: #e8dcc4;
+      --nav-btn-hover: #cbb998;
+      --text: #241b13;
+      --muted: #524130;
+      --accent: #8c2d0f;
+      --accent-hover: #6e220a;
+      --accent-contrast: #fff7ed;
+      --border: #a99572;
+      --danger: #991b1b;
+      --danger-bg: rgba(153, 27, 27, 0.14);
+      --success: #166534;
+      --code-bg: rgba(140, 45, 15, 0.12);
+      --card-shadow: 0 2px 10px rgba(36, 27, 19, 0.12);
+      --grid-cols: repeat(auto-fill, minmax(290px, 1fr));
+      --card-radius: 8px;
+      --heading-font: Georgia, "Times New Roman", serif;
+    }
+
+    /* 4. Dark Slate */
+    body.theme-dark-slate {
+      --scheme: dark;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263449;
+      --nav-bg: #090d16;
+      --nav-text: #e2e8f0;
+      --nav-border: #334155;
+      --nav-btn-bg: #1e293b;
+      --nav-btn-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-contrast: #090d16;
+      --border: #334155;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --success: #34d399;
+      --code-bg: rgba(148, 163, 184, 0.18);
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --grid-cols: repeat(auto-fill, minmax(290px, 1fr));
+      --card-radius: 12px;
+      --heading-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* 5. Midnight OLED (Pure Black + Warm Amber) */
+    body.theme-dark-oled {
+      --scheme: dark;
+      --bg: #000000;
+      --surface: #0b0b0c;
+      --surface-hover: #141416;
+      --nav-bg: #000000;
+      --nav-text: #f4f4f5;
+      --nav-border: #27272a;
+      --nav-btn-bg: #111113;
+      --nav-btn-hover: #27272a;
+      --text: #f4f4f5;
+      --muted: #8e8e93;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-contrast: #090d16;
+      --border: #27272a;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --success: #34d399;
+      --code-bg: rgba(245, 158, 11, 0.15);
+      --card-shadow: none;
+      --grid-cols: repeat(auto-fill, minmax(300px, 1fr));
+      --card-radius: 6px;
+      --heading-font: Georgia, "Times New Roman", serif;
+    }
+
+    /* 6. Terminal Mono (Charcoal + Emerald Monospace) */
+    body.theme-dark-terminal {
+      --scheme: dark;
+      --bg: #0b1110;
+      --surface: #111b19;
+      --surface-hover: #172522;
+      --nav-bg: #070b0a;
+      --nav-text: #e2f1ec;
+      --nav-border: #223833;
+      --nav-btn-bg: #111b19;
+      --nav-btn-hover: #1c2e2a;
+      --text: #e2f1ec;
+      --muted: #7fa398;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-contrast: #07110e;
+      --border: #223833;
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --success: #34d399;
+      --code-bg: rgba(16, 185, 129, 0.14);
+      --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      --grid-cols: repeat(auto-fill, minmax(290px, 1fr));
+      --card-radius: 4px;
+      --heading-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      color-scheme: var(--scheme);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .top-nav {
+      background: var(--nav-bg);
+      color: var(--nav-text);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--nav-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .mode-tabs, .style-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-btn {
+      background: var(--nav-btn-bg);
+      color: var(--nav-text);
+      border: 1px solid var(--nav-border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .nav-btn:hover { background: var(--nav-btn-hover); }
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .admin-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .panel + .panel {
+      margin-top: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-family: var(--heading-font);
+      font-size: 1.08rem;
+    }
+
+    .shortcut-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .title-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 150px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .settings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .title-row, .settings-row { grid-template-columns: 1fr; }
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: var(--bg);
+      color: var(--text);
+      color-scheme: var(--scheme);
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .md-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .md-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .md-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    textarea {
+      min-height: 270px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.action-btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: var(--accent-contrast); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-secondary:hover { background: #475569; }
+
+    .btn-export { background: #059669; color: #fff; }
+    .btn-export:hover { background: #047857; }
+
+    .btn-import { background: #7c3aed; color: #fff; }
+    .btn-import:hover { background: #6d28d9; }
+
+    .btn-append { background: #0284c7; color: #fff; }
+    .btn-append:hover { background: #0369a1; }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 1px solid var(--danger);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .muted-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--bg);
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .preview-box h1 { font-family: var(--heading-font); font-size: 1.45rem; margin-bottom: 10px; }
+    .preview-box h2 { font-family: var(--heading-font); font-size: 1.15rem; margin: 16px 0 8px; }
+    .preview-box p { margin-bottom: 12px; }
+    .preview-box ul { margin: 0 0 12px 22px; }
+    .preview-box blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin: 12px 0;
+    }
+    .preview-box code {
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .saved-item:last-child { border-bottom: none; }
+    .saved-title { font-weight: 600; font-size: 0.95rem; }
+    .saved-meta { font-size: 0.8rem; color: var(--muted); }
+
+    header.blog-header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header.blog-header h1 {
+      font-family: var(--heading-font);
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    header.blog-header p { color: var(--muted); font-size: 1rem; }
+
+    .reader-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .reader-filter-bar label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: var(--grid-cols);
+      gap: 20px;
+    }
+
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .post-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    .post-tag { color: var(--accent); font-weight: 700; }
+
+    .post-card h2 {
+      font-family: var(--heading-font);
+      font-size: 1.24rem;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .post-card p { color: var(--muted); font-size: 0.96rem; margin-bottom: 14px; flex: 1; }
+    .read-more { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+
+    #article-view {
+      display: none;
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 36px 40px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+    }
+
+    @media (max-width: 640px) {
+      #article-view { padding: 24px 20px; }
+    }
+
+    .article-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .article-position {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .edge-nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 84px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .edge-nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .edge-nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .edge-prev {
+      left: 0;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+    }
+    .edge-next {
+      right: 0;
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .article-content h1 {
+      font-family: var(--heading-font);
+      font-size: 2.05rem;
+      margin: 10px 0 16px;
+      line-height: 1.25;
+    }
+    .article-content h2 {
+      font-family: var(--heading-font);
+      font-size: 1.4rem;
+      margin: 26px 0 10px;
+    }
+    .article-content p { margin-bottom: 16px; font-size: 1.08rem; }
+    .article-content ul { margin: 0 0 16px 24px; }
+    .article-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      color: var(--muted);
+      font-style: italic;
+      margin: 18px 0;
+    }
+    .article-content code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <div class="mode-tabs">
+      <button type="button" id="tab-admin" class="nav-btn active">1. Write (Admin)</button>
+      <button type="button" id="tab-blog" class="nav-btn">2. View Blog (<span id="nav-count">1</span>)</button>
+    </div>
+
+    <div class="style-tabs">
+      <label for="sort-select" class="nav-label">Order:</label>
+      <select id="sort-select" class="nav-btn" style="padding-right:8px;">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="random">Randomized</option>
+      </select>
+      <button type="button" id="shuffle-btn" class="nav-btn" style="display:none;" title="Re-shuffle randomized order">Shuffle</button>
+
+      <label for="theme-select" class="nav-label" style="margin-left:6px;">Theme:</label>
+      <select id="theme-select" class="nav-btn" style="padding-right:8px;">
+        <optgroup label="Daytime &amp; High Comfort">
+          <option value="theme-daylight-paper">Daylight Paper</option>
+          <option value="theme-daylight-contrast">High-Contrast Daylight</option>
+          <option value="theme-sepia">Warm Sepia</option>
+        </optgroup>
+        <optgroup label="Dark Modes">
+          <option value="theme-dark-slate">Dark Slate</option>
+          <option value="theme-dark-oled">Midnight OLED</option>
+          <option value="theme-dark-terminal">Terminal Mono</option>
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  <button type="button" id="edge-prev-btn" class="edge-nav-btn edge-prev" title="Newer post (Left Arrow)">&lsaquo;</button>
+  <button type="button" id="edge-next-btn" class="edge-nav-btn edge-next" title="Older post (Right Arrow)">&rsaquo;</button>
+
+  <div class="container">
+
+    <div id="admin-section">
+      <div class="admin-layout">
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2 id="form-heading">New Post</h2>
+              <span class="shortcut-hint">Ctrl + Enter to publish</span>
+            </div>
+            <input type="hidden" id="edit-slug" value="" />
+
+            <div class="title-row">
+              <input type="text" id="post-title" placeholder="Post title..." autofocus />
+              <input type="text" id="post-tag" placeholder="Tag (e.g. Notes)" value="Notes" />
+              <input type="date" id="post-date" title="Post date" />
+            </div>
+
+            <div class="md-toolbar">
+              <button type="button" class="md-btn" data-insert="## ">H2 Heading</button>
+              <button type="button" class="md-btn" data-wrap="**">Bold</button>
+              <button type="button" class="md-btn" data-wrap="*">Italic</button>
+              <button type="button" class="md-btn" data-insert="- ">Bullet</button>
+              <button type="button" class="md-btn" data-insert="> ">Quote</button>
+              <button type="button" class="md-btn" data-wrap="`">Code</button>
+            </div>
+
+            <textarea id="post-body" placeholder="Start writing right away... (First paragraph automatically becomes the card preview)"></textarea>
+
+            <div class="btn-row">
+              <button type="button" id="publish-btn" class="action-btn btn-primary">Publish Post</button>
+              <button type="button" id="clear-btn" class="action-btn btn-secondary">Clear</button>
+              <button type="button" id="export-btn" class="action-btn btn-export">Save JSON</button>
+              <button type="button" id="import-btn" class="action-btn btn-import">Load JSON</button>
+              <button type="button" id="append-btn" class="action-btn btn-append">Add JSON</button>
+              <input type="file" id="import-file" accept=".json,application/json" style="display: none;" />
+              <input type="file" id="append-file" accept=".json,application/json" style="display: none;" />
+            </div>
+            <div id="status-msg" class="status-msg"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Blog Name &amp; Tagline</h2>
+            </div>
+            <div class="settings-row">
+              <input type="text" id="blog-name-input" placeholder="Blog name..." />
+              <input type="text" id="blog-tagline-input" placeholder="Tagline / subtitle..." />
+              <button type="button" id="save-meta-btn" class="action-btn btn-secondary">Update Header</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Live Preview</h2>
+            </div>
+            <div id="live-preview" class="preview-box">
+              <p class="muted-note">Type on the left to preview your post...</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Posts (<span id="post-count">0</span>)</h2>
+            </div>
+            <div id="saved-posts-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reader-section" style="display: none;">
+      <div class="container-inner">
+        <header class="blog-header">
+          <div>
+            <h1 id="blog-header-title">Field Notes &amp; Updates</h1>
+            <p id="blog-header-tagline">Clean, distraction-free reading.</p>
+          </div>
+          <div class="reader-filter-bar">
+            <label for="tag-filter">Tag:</label>
+            <select id="tag-filter" class="nav-btn" style="padding-right:8px;">
+              <option value="__all__">All Tags</option>
+            </select>
+          </div>
+        </header>
+
+        <div id="list-view" class="posts-grid"></div>
+
+        <div id="article-view">
+          <div class="article-topbar">
+            <button type="button" id="back-btn" class="back-btn">&larr; Back to all posts</button>
+            <span id="article-position" class="article-position"></span>
+          </div>
+          <div id="article-body" class="article-content"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="studio-engine4.js"></script>
+
+  <script>
+    (function () {
+      var currentSlug = null;
+      var selectedTag = "__all__";
+      var STORAGE_KEY = "my_local_blog_posts_v3";
+      var VALID_THEMES = {
+        "theme-daylight-paper": true,
+        "theme-daylight-contrast": true,
+        "theme-sepia": true,
+        "theme-dark-slate": true,
+        "theme-dark-oled": true,
+        "theme-dark-terminal": true
+      };
+
+      function getEngine() {
+        return window.BlogEngine || null;
+      }
+
+      function getTodayInputValue() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function toDateInputValue(post) {
+        if (!post) return getTodayInputValue();
+        var d = null;
+        if (typeof post.timestamp === "number" && !isNaN(post.timestamp)) {
+          d = new Date(post.timestamp);
+        } else if (post.date) {
+          var parsed = Date.parse(post.date);
+          if (!isNaN(parsed)) d = new Date(parsed);
+        }
+        if (!d || isNaN(d.getTime())) return getTodayInputValue();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseInputDate(dateStr) {
+        if (!dateStr) {
+          var now = new Date();
+          return {
+            display: now.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+            timestamp: now.getTime()
+          };
+        }
+        var parts = dateStr.split("-");
+        if (parts.length !== 3) {
+          var fallback = new Date();
+          return {
+            display: fallback.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+            timestamp: fallback.getTime()
+          };
+        }
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10) - 1;
+        var day = parseInt(parts[2], 10);
+        var chosen = new Date(y, m, day, 12, 0, 0);
+        return {
+          display: chosen.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+          timestamp: chosen.getTime()
+        };
+      }
+
+      function getFilteredPosts() {
+        var engine = getEngine();
+        if (!engine) return [];
+        var all = engine.getPosts();
+        if (selectedTag === "__all__") return all;
+        return all.filter(function (p) {
+          return (p.tag || "Notes") === selectedTag;
+        });
+      }
+
+      function syncTagFilterOptions(posts) {
+        var select = document.getElementById("tag-filter");
+        if (!select) return;
+        var tagCounts = {};
+        for (var i = 0; i < posts.length; i++) {
+          var t = posts[i].tag || "Notes";
+          tagCounts[t] = (tagCounts[t] || 0) + 1;
+        }
+        var tags = Object.keys(tagCounts).sort(function (a, b) {
+          return a.toLowerCase().localeCompare(b.toLowerCase());
+        });
+
+        var prev = selectedTag;
+        select.innerHTML = "";
+
+        var allOpt = document.createElement("option");
+        allOpt.value = "__all__";
+        allOpt.textContent = "All Tags (" + posts.length + ")";
+        select.appendChild(allOpt);
+
+        for (var j = 0; j < tags.length; j++) {
+          var opt = document.createElement("option");
+          opt.value = tags[j];
+          opt.textContent = tags[j] + " (" + tagCounts[tags[j]] + ")";
+          select.appendChild(opt);
+        }
+
+        if (prev !== "__all__" && !tagCounts[prev]) {
+          selectedTag = "__all__";
+        }
+        select.value = selectedTag;
+      }
+
+      function updatePreview() {
+        var engine = getEngine();
+        var title = document.getElementById("post-title").value.trim();
+        var body = document.getElementById("post-body").value;
+        var box = document.getElementById("live-preview");
+
+        if (!title && !body.trim()) {
+          box.innerHTML = '<p class="muted-note">Type on the left to preview your post...</p>';
+          return;
+        }
+        var safeTitle = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        var parsed = engine ? engine.parseMarkdown(body) : "";
+        box.innerHTML = (safeTitle ? "<h1>" + safeTitle + "</h1>" : "") + parsed;
+      }
+
+      function showStatus(text, isError) {
+        var msg = document.getElementById("status-msg");
+        msg.style.color = isError ? "var(--danger)" : "var(--success)";
+        msg.textContent = text;
+      }
+
+      function resetForm() {
+        document.getElementById("form-heading").textContent = "New Post";
+        document.getElementById("edit-slug").value = "";
+        document.getElementById("post-title").value = "";
+        document.getElementById("post-tag").value = "Notes";
+        document.getElementById("post-date").value = getTodayInputValue();
+        document.getElementById("post-body").value = "";
+        updatePreview();
+        document.getElementById("post-title").focus();
+      }
+
+      function syncBlogMetaUI() {
+        var engine = getEngine();
+        if (!engine) return;
+        var meta = engine.getBlogMeta();
+        document.getElementById("blog-header-title").textContent = meta.title;
+        document.getElementById("blog-header-tagline").textContent = meta.tagline;
+        document.getElementById("blog-name-input").value = meta.title;
+        document.getElementById("blog-tagline-input").value = meta.tagline;
+        document.title = meta.title;
+      }
+
+      function persistDatePatch(slug, dateDisplay, timestamp) {
+        try {
+          var engine = getEngine();
+          var posts = engine ? engine.getPosts() : [];
+          for (var i = 0; i < posts.length; i++) {
+            if (posts[i].slug === slug) {
+              posts[i].date = dateDisplay;
+              posts[i].timestamp = timestamp;
+              break;
+            }
+          }
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+          if (engine && typeof engine.setSortMode === "function") {
+            engine.setSortMode(engine.getSortMode());
+          }
+        } catch (e) {}
+      }
+
+      function handlePublish() {
+        var engine = getEngine();
+        if (!engine) return;
+        var title = document.getElementById("post-title").value.trim();
+        var tag = document.getElementById("post-tag").value.trim() || "Notes";
+        var dateInput = document.getElementById("post-date").value;
+        var dateInfo = parseInputDate(dateInput);
+        var markdown = document.getElementById("post-body").value.trim();
+        var editSlug = document.getElementById("edit-slug").value;
+
+        if (!title || !markdown) {
+          showStatus("Enter a title and some text first.", true);
+          return;
+        }
+
+        engine.savePost({
+          slug: editSlug,
+          title: title,
+          tag: tag,
+          date: dateInfo.display,
+          timestamp: dateInfo.timestamp,
+          markdown: markdown
+        });
+
+        // Fallback safety if using an older studio-engine4.js that ignores date/timestamp on savePost
+        var savedPost = editSlug ? engine.getPost(editSlug) : engine.getPosts()[0];
+        if (savedPost && (savedPost.date !== dateInfo.display || savedPost.timestamp !== dateInfo.timestamp)) {
+          persistDatePatch(savedPost.slug, dateInfo.display, dateInfo.timestamp);
+        }
+
+        renderAll();
+        resetForm();
+        showStatus("Published! Ready for your next post.", false);
+      }
+
+      function handleEdit(slug) {
+        var engine = getEngine();
+        if (!engine) return;
+        var p = engine.getPost(slug);
+        if (!p) return;
+        document.getElementById("form-heading").textContent = "Edit Post";
+        document.getElementById("edit-slug").value = p.slug;
+        document.getElementById("post-title").value = p.title;
+        document.getElementById("post-tag").value = p.tag;
+        document.getElementById("post-date").value = toDateInputValue(p);
+        document.getElementById("post-body").value = p.markdown;
+        updatePreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function handleDelete(slug) {
+        var engine = getEngine();
+        if (!engine) return;
+        engine.deletePost(slug);
+        renderAll();
+        showStatus("Post deleted.", false);
+      }
+
+      function setEdgeNavVisible(visible) {
+        var displayVal = visible ? "flex" : "none";
+        document.getElementById("edge-prev-btn").style.display = displayVal;
+        document.getElementById("edge-next-btn").style.display = displayVal;
+      }
+
+      function renderAll() {
+        var engine = getEngine();
+        if (!engine) return;
+        var allPosts = engine.getPosts();
+        document.getElementById("post-count").textContent = allPosts.length;
+        document.getElementById("nav-count").textContent = allPosts.length;
+
+        syncTagFilterOptions(allPosts);
+
+        var savedContainer = document.getElementById("saved-posts-container");
+        savedContainer.innerHTML = "";
+        if (allPosts.length === 0) {
+          savedContainer.innerHTML = '<p class="muted-note">No posts yet.</p>';
+        } else {
+          allPosts.forEach(function (p) {
+            var item = document.createElement("div");
+            item.className = "saved-item";
+
+            var info = document.createElement("div");
+            var t = document.createElement("div");
+            t.className = "saved-title";
+            t.textContent = p.title;
+            var m = document.createElement("div");
+            m.className = "saved-meta";
+            m.textContent = p.tag + " • " + p.date;
+            info.appendChild(t);
+            info.appendChild(m);
+
+            var btns = document.createElement("div");
+            btns.style.display = "flex";
+            btns.style.gap = "6px";
+
+            var eBtn = document.createElement("button");
+            eBtn.type = "button";
+            eBtn.className = "btn-secondary";
+            eBtn.style.padding = "5px 10px";
+            eBtn.style.fontSize = "0.8rem";
+            eBtn.style.border = "none";
+            eBtn.style.borderRadius = "6px";
+            eBtn.style.cursor = "pointer";
+            eBtn.textContent = "Edit";
+            eBtn.addEventListener("click", function () { handleEdit(p.slug); });
+
+            var dBtn = document.createElement("button");
+            dBtn.type = "button";
+            dBtn.className = "btn-danger";
+            dBtn.textContent = "Delete";
+            dBtn.addEventListener("click", function () { handleDelete(p.slug); });
+
+            btns.appendChild(eBtn);
+            btns.appendChild(dBtn);
+            item.appendChild(info);
+            item.appendChild(btns);
+            savedContainer.appendChild(item);
+          });
+        }
+
+        var filtered = getFilteredPosts();
+        var listView = document.getElementById("list-view");
+        listView.innerHTML = "";
+        if (filtered.length === 0) {
+          listView.innerHTML = '<p class="muted-note">No posts found for this tag.</p>';
+        } else {
+          filtered.forEach(function (post) {
+            var card = document.createElement("article");
+            card.className = "post-card";
+            card.addEventListener("click", function () { openPost(post.slug); });
+
+            var meta = document.createElement("div");
+            meta.className = "post-meta";
+            var tagSpan = document.createElement("span");
+            tagSpan.className = "post-tag";
+            tagSpan.textContent = post.tag;
+            var dotSpan = document.createElement("span");
+            dotSpan.textContent = "•";
+            var dateSpan = document.createElement("span");
+            dateSpan.textContent = post.date;
+            meta.appendChild(tagSpan);
+            meta.appendChild(dotSpan);
+            meta.appendChild(dateSpan);
+
+            var h2 = document.createElement("h2");
+            h2.textContent = post.title;
+
+            var p = document.createElement("p");
+            p.textContent = post.summary;
+
+            var rm = document.createElement("span");
+            rm.className = "read-more";
+            rm.innerHTML = "Read &rarr;";
+
+            card.appendChild(meta);
+            card.appendChild(h2);
+            card.appendChild(p);
+            card.appendChild(rm);
+            listView.appendChild(card);
+          });
+        }
+      }
+
+      function openPost(slug) {
+        var engine = getEngine();
+        if (!engine) return;
+        var posts = getFilteredPosts();
+        var idx = -1;
+        for (var i = 0; i < posts.length; i++) {
+          if (posts[i].slug === slug) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1) return;
+
+        currentSlug = slug;
+        var post = posts[idx];
+        var articleBody = document.getElementById("article-body");
+        articleBody.innerHTML = "";
+
+        var meta = document.createElement("div");
+        meta.className = "post-meta";
+        meta.innerHTML = '<span class="post-tag"></span><span>&bull;</span><span></span>';
+        meta.children[0].textContent = post.tag;
+        meta.children[2].textContent = post.date;
+
+        var h1 = document.createElement("h1");
+        h1.textContent = post.title;
+
+        var content = document.createElement("div");
+        content.innerHTML = engine.parseMarkdown(post.markdown);
+
+        articleBody.appendChild(meta);
+        articleBody.appendChild(h1);
+        articleBody.appendChild(content);
+
+        document.getElementById("article-position").textContent = (idx + 1) + " of " + posts.length;
+
+        var prevBtn = document.getElementById("edge-prev-btn");
+        var nextBtn = document.getElementById("edge-next-btn");
+        prevBtn.disabled = (idx <= 0);
+        nextBtn.disabled = (idx >= posts.length - 1);
+        prevBtn.title = idx > 0 ? "Newer: " + posts[idx - 1].title : "Newest post";
+        nextBtn.title = idx < posts.length - 1 ? "Older: " + posts[idx + 1].title : "Oldest post";
+
+        document.getElementById("list-view").style.display = "none";
+        document.getElementById("article-view").style.display = "block";
+        setEdgeNavVisible(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function stepPost(delta) {
+        if (!currentSlug) return;
+        var posts = getFilteredPosts();
+        for (var i = 0; i < posts.length; i++) {
+          if (posts[i].slug === currentSlug) {
+            var target = i + delta;
+            if (target >= 0 && target < posts.length) {
+              openPost(posts[target].slug);
+            }
+            break;
+          }
+        }
+      }
+
+      function closeArticleView() {
+        currentSlug = null;
+        document.getElementById("article-view").style.display = "none";
+        document.getElementById("list-view").style.display = "grid";
+        setEdgeNavVisible(false);
+      }
+
+      function applyTheme(themeClass) {
+        var engine = getEngine();
+        var resolved = (themeClass && VALID_THEMES[themeClass]) ? themeClass : "theme-daylight-paper";
+        document.body.className = resolved;
+        if (engine) engine.saveTheme(resolved);
+        var themeSelect = document.getElementById("theme-select");
+        if (themeSelect) themeSelect.value = resolved;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var engine = getEngine();
+        if (!engine) {
+          showStatus("Error: studio-engine4.js did not load. Put Diary-v6.html and studio-engine4.js in the same folder.", true);
+          return;
+        }
+
+        document.getElementById("post-date").value = getTodayInputValue();
+
+        var mdBtns = document.querySelectorAll(".md-btn");
+        for (var m = 0; m < mdBtns.length; m++) {
+          mdBtns[m].addEventListener("click", function () {
+            var ta = document.getElementById("post-body");
+            var start = ta.selectionStart;
+            var end = ta.selectionEnd;
+            var val = ta.value;
+            var selected = val.substring(start, end);
+            var insertPrefix = this.getAttribute("data-insert");
+            var wrapToken = this.getAttribute("data-wrap");
+
+            var replacement = "";
+            if (insertPrefix) {
+              var needsNewline = start > 0 && val[start - 1] !== "\n" ? "\n" : "";
+              replacement = needsNewline + insertPrefix + (selected || "Text");
+            } else if (wrapToken) {
+              replacement = wrapToken + (selected || "text") + wrapToken;
+            }
+
+            ta.value = val.substring(0, start) + replacement + val.substring(end);
+            ta.focus();
+            ta.selectionStart = start + replacement.length;
+            ta.selectionEnd = start + replacement.length;
+            updatePreview();
+          });
+        }
+
+        document.getElementById("post-body").addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            handlePublish();
+          }
+        });
+
+        document.getElementById("post-title").addEventListener("input", updatePreview);
+        document.getElementById("post-body").addEventListener("input", updatePreview);
+        document.getElementById("publish-btn").addEventListener("click", handlePublish);
+        document.getElementById("clear-btn").addEventListener("click", function () {
+          resetForm();
+          showStatus("Cleared.", false);
+        });
+
+        document.getElementById("save-meta-btn").addEventListener("click", function () {
+          var name = document.getElementById("blog-name-input").value.trim() || "Field Notes & Updates";
+          var tagline = document.getElementById("blog-tagline-input").value.trim();
+          engine.saveBlogMeta(name, tagline);
+          syncBlogMetaUI();
+          showStatus("Blog header updated.", false);
+        });
+
+        document.getElementById("export-btn").addEventListener("click", function () {
+          engine.exportJSON();
+          showStatus("Saved posts.json to PC.", false);
+        });
+
+        document.getElementById("import-btn").addEventListener("click", function () {
+          document.getElementById("import-file").click();
+        });
+
+        document.getElementById("import-file").addEventListener("change", function (event) {
+          var file = event.target.files[0];
+          engine.importJSON(file, function (err, count) {
+            if (err) {
+              showStatus(err, true);
+            } else {
+              renderAll();
+              resetForm();
+              showStatus("Replaced list with " + count + " post(s).", false);
+            }
+            event.target.value = "";
+          });
+        });
+
+        document.getElementById("append-btn").addEventListener("click", function () {
+          document.getElementById("append-file").click();
+        });
+
+        document.getElementById("append-file").addEventListener("change", function (event) {
+          var file = event.target.files[0];
+          if (!file) return;
+          engine.appendJSON(file, function (err, addedCount, totalCount) {
+            if (err) {
+              showStatus(err, true);
+            } else {
+              renderAll();
+              showStatus("Added " + addedCount + " post(s). Total: " + totalCount + ".", false);
+            }
+            event.target.value = "";
+          });
+        });
+
+        document.getElementById("tab-admin").addEventListener("click", function () {
+          document.getElementById("admin-section").style.display = "block";
+          document.getElementById("reader-section").style.display = "none";
+          document.getElementById("tab-admin").classList.add("active");
+          document.getElementById("tab-blog").classList.remove("active");
+          setEdgeNavVisible(false);
+        });
+
+        document.getElementById("tab-blog").addEventListener("click", function () {
+          document.getElementById("admin-section").style.display = "none";
+          document.getElementById("reader-section").style.display = "block";
+          closeArticleView();
+          document.getElementById("tab-blog").classList.add("active");
+          document.getElementById("tab-admin").classList.remove("active");
+          renderAll();
+        });
+
+        document.getElementById("back-btn").addEventListener("click", closeArticleView);
+        document.getElementById("edge-prev-btn").addEventListener("click", function () { stepPost(-1); });
+        document.getElementById("edge-next-btn").addEventListener("click", function () { stepPost(1); });
+
+        document.addEventListener("keydown", function (e) {
+          if (document.getElementById("article-view").style.display === "block") {
+            if (e.key === "ArrowLeft") stepPost(-1);
+            if (e.key === "ArrowRight") stepPost(1);
+          }
+        });
+
+        document.getElementById("theme-select").addEventListener("change", function () {
+          applyTheme(this.value);
+        });
+
+        var sortSelect = document.getElementById("sort-select");
+        var shuffleBtn = document.getElementById("shuffle-btn");
+
+        function syncSortUI() {
+          var mode = engine.getSortMode();
+          sortSelect.value = mode;
+          shuffleBtn.style.display = (mode === "random") ? "inline-block" : "none";
+        }
+
+        sortSelect.addEventListener("change", function () {
+          engine.setSortMode(this.value);
+          syncSortUI();
+          renderAll();
+          if (currentSlug && document.getElementById("article-view").style.display === "block") {
+            openPost(currentSlug);
+          }
+        });
+
+        shuffleBtn.addEventListener("click", function () {
+          engine.setSortMode("random");
+          renderAll();
+          if (currentSlug && document.getElementById("article-view").style.display === "block") {
+            openPost(currentSlug);
+          }
+        });
+
+        document.getElementById("tag-filter").addEventListener("change", function () {
+          selectedTag = this.value;
+          closeArticleView();
+          renderAll();
+        });
+
+        applyTheme(engine.getTheme());
+        syncSortUI();
+        syncBlogMetaUI();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
