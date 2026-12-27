@@ -1,162 +1,206 @@
 (function () {
-  var POSTS_KEY = "my_local_blog_posts_v3";
-  var META_KEY = "my_local_blog_meta_v6";
-  var SORT_KEY = "my_local_blog_sort_v6";
-  var THEME_KEY = "my_local_blog_theme_v6";
+  var STORAGE_KEY = "my_local_blog_posts_v3";
+  var THEME_KEY = "my_local_blog_theme_v1";
+  var META_KEY = "my_local_blog_meta_v1";
 
-  var VALID_THEMES = {
-    "theme-daylight-paper": true,
-    "theme-daylight-contrast": true,
-    "theme-sepia": true,
-    "theme-dark-slate": true,
-    "theme-dark-oled": true,
-    "theme-dark-terminal": true
-  };
+  var VALID_THEMES = [
+    "theme-daylight-paper",
+    "theme-daylight-contrast",
+    "theme-sepia",
+    "theme-dark-slate",
+    "theme-dark-oled",
+    "theme-dark-terminal"
+  ];
 
   var DEFAULT_THEME = "theme-daylight-paper";
-  var sortMode = "newest";
-  var randomOrder = [];
 
-  function safeRead(key, fallback) {
+  var defaultPosts = [
+    {
+      slug: "welcome-fast-editor",
+      title: "Streamlined Writing Without Extra Clutter",
+      date: "Dec 13, 2026",
+      tag: "Notes",
+      summary: "No cover banners, no extra summary fields—just enter a title, write your post, and press Ctrl + Enter to publish.",
+      markdown: "No cover banners, no extra summary fields—just enter a title, write your post, and press **Ctrl + Enter** to publish.\n\n## What Changed\n- Separated UI (`index.html`) from data logic (`studio-engine.js`).\n- Added daytime comfort and dark theme variations.\n- Added edge navigation buttons and Add JSON merging."
+    }
+  ];
+
+  var postsData = loadInitialPosts();
+  sortPostsByTime();
+
+  function loadInitialPosts() {
+    var list = defaultPosts.slice();
     try {
-      var raw = window.localStorage.getItem(key);
-      return raw === null ? fallback : raw;
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch (e) {}
+    return list;
+  }
+
+  function persistPosts() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(postsData));
+      return true;
     } catch (e) {
-      return fallback;
+      return false;
     }
   }
 
-  function safeWrite(key, value) {
+  function getTheme() {
     try {
-      window.localStorage.setItem(key, value);
+      var savedTheme = window.localStorage.getItem(THEME_KEY);
+      if (savedTheme && VALID_THEMES.indexOf(savedTheme) !== -1) {
+        return savedTheme;
+      }
+    } catch (e) {}
+    return DEFAULT_THEME;
+  }
+
+  function saveTheme(themeClass) {
+    var resolved = (themeClass && VALID_THEMES.indexOf(themeClass) !== -1)
+      ? themeClass
+      : DEFAULT_THEME;
+    try {
+      window.localStorage.setItem(THEME_KEY, resolved);
     } catch (e) {}
   }
 
-  function slugify(text) {
-    var base = String(text || "post")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    return (base || "post") + "-" + Date.now().toString(36);
+  function getBlogMeta() {
+    try {
+      var raw = window.localStorage.getItem(META_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.title === "string") {
+          return {
+            title: parsed.title,
+            tagline: typeof parsed.tagline === "string" ? parsed.tagline : ""
+          };
+        }
+      }
+    } catch (e) {}
+    return {
+      title: "Field Notes & Updates",
+      tagline: "Clean, distraction-free reading."
+    };
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  function formatInline(text) {
-    var out = escapeHtml(text);
-    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
-    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-    return out;
+  function saveBlogMeta(title, tagline) {
+    try {
+      window.localStorage.setItem(META_KEY, JSON.stringify({
+        title: title,
+        tagline: tagline
+      }));
+    } catch (e) {}
   }
 
   function parseMarkdown(md) {
-    var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
-    var html = [];
+    if (!md || !md.trim()) return "";
+    var html = md
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    var lines = html.split("\n");
+    var out = [];
     var inList = false;
-    var para = [];
-
-    function flushPara() {
-      if (para.length) {
-        html.push("<p>" + formatInline(para.join(" ")) + "</p>");
-        para = [];
-      }
-    }
-
-    function flushList() {
-      if (inList) {
-        html.push("</ul>");
-        inList = false;
-      }
-    }
 
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i];
-      var trimmed = line.trim();
-
-      if (!trimmed) {
-        flushPara();
-        flushList();
-        continue;
-      }
-
+      var trimmed = lines[i].trim();
       if (trimmed.indexOf("## ") === 0) {
-        flushPara();
-        flushList();
-        html.push("<h2>" + formatInline(trimmed.slice(3)) + "</h2>");
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push("<h2>" + trimmed.slice(3) + "</h2>");
       } else if (trimmed.indexOf("# ") === 0) {
-        flushPara();
-        flushList();
-        html.push("<h1>" + formatInline(trimmed.slice(2)) + "</h1>");
-      } else if (trimmed.indexOf("> ") === 0) {
-        flushPara();
-        flushList();
-        html.push("<blockquote>" + formatInline(trimmed.slice(2)) + "</blockquote>");
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push("<h1>" + trimmed.slice(2) + "</h1>");
+      } else if (trimmed.indexOf("&gt; ") === 0) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push("<blockquote>" + trimmed.slice(5) + "</blockquote>");
       } else if (trimmed.indexOf("- ") === 0 || trimmed.indexOf("* ") === 0) {
-        flushPara();
-        if (!inList) {
-          html.push("<ul>");
-          inList = true;
-        }
-        html.push("<li>" + formatInline(trimmed.slice(2)) + "</li>");
+        if (!inList) { out.push("<ul>"); inList = true; }
+        out.push("<li>" + trimmed.slice(2) + "</li>");
+      } else if (trimmed === "") {
+        if (inList) { out.push("</ul>"); inList = false; }
       } else {
-        flushList();
-        para.push(trimmed);
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push("<p>" + trimmed + "</p>");
       }
     }
-
-    flushPara();
-    flushList();
-    return html.join("\n");
+    if (inList) out.push("</ul>");
+    return out.join("\n");
   }
 
-  function deriveSummary(markdown) {
-    var blocks = String(markdown || "").replace(/\r\n/g, "\n").split(/\n\s*\n/);
-    for (var i = 0; i < blocks.length; i++) {
-      var clean = blocks[i].replace(/^[#>-]+\s*/gm, "").trim();
-      if (clean) {
-        return clean.length > 160 ? clean.slice(0, 157) + "..." : clean;
+  function makeAutoSummary(md) {
+    var lines = md.split("\n");
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (line && line.indexOf("#") !== 0) {
+        var clean = line.replace(/[*`>-]/g, "").trim();
+        return clean.length > 140 ? clean.slice(0, 140) + "..." : clean;
       }
     }
-    return "";
+    return md.replace(/[#>*`-]/g, "").trim().slice(0, 140);
   }
 
-  function normalizePost(raw) {
-    var ts = typeof raw.timestamp === "number" && !isNaN(raw.timestamp) ? raw.timestamp : Date.now();
-    var displayDate = raw.date || new Date(ts).toLocaleDateString("en-US", {
+  function extractPostArray(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray(parsed.posts)) return parsed.posts;
+    if (parsed && typeof parsed.title === "string" && typeof parsed.markdown === "string") {
+      return [parsed];
+    }
+    return null;
+  }
+
+  function normalizeKey(str) {
+    return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function formatDateDisplay(ts) {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) d = new Date();
+    return d.toLocaleDateString("en-US", {
       month: "short",
       day: "2-digit",
       year: "numeric"
     });
-    var md = raw.markdown || "";
-    return {
-      slug: raw.slug || slugify(raw.title),
-      title: raw.title || "Untitled",
-      tag: raw.tag || "Notes",
-      date: displayDate,
-      timestamp: ts,
-      markdown: md,
-      summary: raw.summary || deriveSummary(md)
-    };
   }
 
-  function readRawPosts() {
-    try {
-      var parsed = JSON.parse(safeRead(POSTS_KEY, "[]"));
-      if (!Array.isArray(parsed)) return [];
-      return parsed.map(normalizePost);
-    } catch (e) {
-      return [];
+  function parseTimestamp(item, fallbackTs) {
+    if (item && typeof item.timestamp === "number" && !isNaN(item.timestamp)) {
+      return item.timestamp;
     }
+    if (item && typeof item.date === "string" && item.date.trim()) {
+      var parsed = Date.parse(item.date.trim());
+      if (!isNaN(parsed)) return parsed;
+    }
+    return fallbackTs;
   }
 
-  function writeRawPosts(posts) {
-    safeWrite(POSTS_KEY, JSON.stringify(posts));
+  var SORT_KEY = "my_local_blog_sort_v1";
+  var VALID_SORTS = ["newest", "oldest", "random"];
+  var displayPosts = [];
+
+  function getSortMode() {
+    try {
+      var saved = window.localStorage.getItem(SORT_KEY);
+      if (saved && VALID_SORTS.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    return "newest";
+  }
+
+  function setSortMode(mode) {
+    var m = VALID_SORTS.indexOf(mode) !== -1 ? mode : "newest";
+    try {
+      window.localStorage.setItem(SORT_KEY, m);
+    } catch (e) {}
+    applySortOrder();
+    return m;
   }
 
   function shuffleArray(arr) {
@@ -170,203 +214,223 @@
     return copy;
   }
 
-  function getPosts() {
-    var posts = readRawPosts();
-    if (sortMode === "oldest") {
-      return posts.slice().sort(function (a, b) { return a.timestamp - b.timestamp; });
+  function applySortOrder() {
+    var mode = getSortMode();
+    var base = postsData.slice().sort(function (a, b) {
+      var ta = typeof a.timestamp === "number" ? a.timestamp : parseTimestamp(a, 0);
+      var tb = typeof b.timestamp === "number" ? b.timestamp : parseTimestamp(b, 0);
+      return tb - ta;
+    });
+
+    if (mode === "oldest") {
+      displayPosts = base.reverse();
+    } else if (mode === "random") {
+      displayPosts = shuffleArray(base);
+    } else {
+      displayPosts = base;
     }
-    if (sortMode === "random") {
-      var bySlug = {};
-      posts.forEach(function (p) { bySlug[p.slug] = p; });
-      var ordered = [];
-      randomOrder.forEach(function (slug) {
-        if (bySlug[slug]) {
-          ordered.push(bySlug[slug]);
-          delete bySlug[slug];
-        }
+    return displayPosts;
+  }
+
+  function sortPostsByTime() {
+    applySortOrder();
+  }
+
+  function normalizeImportedPosts(rawArray, existingPosts) {
+    var currentList = existingPosts || [];
+    var seenSlugs = {};
+    var seenContent = {};
+
+    for (var i = 0; i < currentList.length; i++) {
+      var ex = currentList[i];
+      if (ex.slug) seenSlugs[ex.slug] = true;
+      var sig = normalizeKey(ex.title) + "||" + normalizeKey(ex.markdown);
+      seenContent[sig] = true;
+    }
+
+    var now = Date.now();
+    var out = [];
+
+    for (var idx = 0; idx < rawArray.length; idx++) {
+      var item = rawArray[idx];
+      if (!item || typeof item.title !== "string" || typeof item.markdown !== "string") {
+        continue;
+      }
+
+      var sig = normalizeKey(item.title) + "||" + normalizeKey(item.markdown);
+      if (seenContent[sig]) {
+        continue;
+      }
+      seenContent[sig] = true;
+
+      var baseSlug = item.slug ||
+        item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") ||
+        ("imported-" + idx);
+      var finalSlug = baseSlug;
+      var suffix = 2;
+      while (seenSlugs[finalSlug]) {
+        finalSlug = baseSlug + "-" + suffix;
+        suffix++;
+      }
+      seenSlugs[finalSlug] = true;
+
+      var ts = parseTimestamp(item, now - idx * 1000);
+      out.push({
+        slug: finalSlug,
+        title: item.title,
+        date: item.date || formatDateDisplay(ts),
+        timestamp: ts,
+        tag: item.tag || "Notes",
+        summary: item.summary || makeAutoSummary(item.markdown),
+        markdown: item.markdown
       });
-      Object.keys(bySlug).forEach(function (slug) { ordered.push(bySlug[slug]); });
-      return ordered;
     }
-    return posts.slice().sort(function (a, b) { return b.timestamp - a.timestamp; });
+
+    return out;
+  }
+
+  function getPosts() {
+    if (!displayPosts || displayPosts.length !== postsData.length) {
+      applySortOrder();
+    }
+    return displayPosts;
   }
 
   function getPost(slug) {
-    var posts = readRawPosts();
-    for (var i = 0; i < posts.length; i++) {
-      if (posts[i].slug === slug) return posts[i];
+    for (var i = 0; i < postsData.length; i++) {
+      if (postsData[i].slug === slug) return postsData[i];
     }
     return null;
   }
 
-  function savePost(input) {
-    var posts = readRawPosts();
-    var existingIdx = -1;
-    if (input.slug) {
-      for (var i = 0; i < posts.length; i++) {
-        if (posts[i].slug === input.slug) {
-          existingIdx = i;
+  function savePost(entry) {
+    var now = Date.now();
+    var chosenTs = (typeof entry.timestamp === "number" && !isNaN(entry.timestamp))
+      ? entry.timestamp
+      : parseTimestamp(entry, now);
+    var chosenDate = entry.date || formatDateDisplay(chosenTs);
+    var autoSummary = makeAutoSummary(entry.markdown);
+
+    if (entry.slug) {
+      for (var i = 0; i < postsData.length; i++) {
+        if (postsData[i].slug === entry.slug) {
+          postsData[i].title = entry.title;
+          postsData[i].tag = entry.tag;
+          postsData[i].date = chosenDate;
+          postsData[i].timestamp = chosenTs;
+          postsData[i].summary = autoSummary;
+          postsData[i].markdown = entry.markdown;
           break;
         }
       }
-    }
-
-    var post = normalizePost({
-      slug: existingIdx >= 0 ? posts[existingIdx].slug : slugify(input.title),
-      title: input.title,
-      tag: input.tag,
-      date: input.date,
-      timestamp: input.timestamp,
-      markdown: input.markdown,
-      summary: deriveSummary(input.markdown)
-    });
-
-    if (existingIdx >= 0) {
-      posts[existingIdx] = post;
     } else {
-      posts.unshift(post);
-      randomOrder.unshift(post.slug);
+      var slug = entry.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") || ("post-" + now);
+      var exists = postsData.some(function (p) { return p.slug === slug; });
+      if (exists) slug += "-" + Math.floor(Math.random() * 1000);
+      postsData.unshift({
+        slug: slug,
+        title: entry.title,
+        date: chosenDate,
+        timestamp: chosenTs,
+        tag: entry.tag,
+        summary: autoSummary,
+        markdown: entry.markdown
+      });
     }
 
-    writeRawPosts(posts);
-    return post;
+    sortPostsByTime();
+    persistPosts();
+    return postsData;
   }
 
   function deletePost(slug) {
-    var posts = readRawPosts().filter(function (p) { return p.slug !== slug; });
-    randomOrder = randomOrder.filter(function (s) { return s !== slug; });
-    writeRawPosts(posts);
-  }
-
-  function getBlogMeta() {
-    try {
-      var raw = JSON.parse(safeRead(META_KEY, "null"));
-      if (raw && typeof raw.title === "string") {
-        return {
-          title: raw.title,
-          tagline: typeof raw.tagline === "string" ? raw.tagline : ""
-        };
-      }
-    } catch (e) {}
-    return {
-      title: "Field Notes & Updates",
-      tagline: "Clean, distraction-free reading."
-    };
-  }
-
-  function saveBlogMeta(title, tagline) {
-    safeWrite(META_KEY, JSON.stringify({ title: title, tagline: tagline }));
-  }
-
-  function getSortMode() {
-    var saved = safeRead(SORT_KEY, "");
-    if (saved === "newest" || saved === "oldest" || saved === "random") {
-      sortMode = saved;
-    }
-    return sortMode;
-  }
-
-  function setSortMode(mode) {
-    if (mode !== "newest" && mode !== "oldest" && mode !== "random") {
-      mode = "newest";
-    }
-    sortMode = mode;
-    safeWrite(SORT_KEY, mode);
-    if (mode === "random") {
-      randomOrder = shuffleArray(readRawPosts().map(function (p) { return p.slug; }));
-    }
-  }
-
-  function getTheme() {
-    var saved = safeRead(THEME_KEY, "");
-    if (saved && VALID_THEMES[saved]) return saved;
-    return DEFAULT_THEME;
-  }
-
-  function saveTheme(themeClass) {
-    var resolved = (themeClass && VALID_THEMES[themeClass]) ? themeClass : DEFAULT_THEME;
-    safeWrite(THEME_KEY, resolved);
-  }
-
-  function downloadJson(filename, data) {
-    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    postsData = postsData.filter(function (p) {
+      return p.slug !== slug;
+    });
+    sortPostsByTime();
+    persistPosts();
+    return postsData;
   }
 
   function exportJSON() {
-    downloadJson("posts.json", readRawPosts());
-  }
-
-  function parseJsonFile(file, callback) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var data = JSON.parse(reader.result);
-        var list = Array.isArray(data) ? data : (data && Array.isArray(data.posts) ? data.posts : null);
-        if (!list) {
-          callback("JSON must be an array of posts.");
-          return;
-        }
-        callback(null, list.map(normalizePost));
-      } catch (e) {
-        callback("Invalid JSON file.");
-      }
-    };
-    reader.onerror = function () { callback("Could not read file."); };
-    reader.readAsText(file);
+    var blob = new Blob([JSON.stringify(postsData, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "posts.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function importJSON(file, callback) {
-    parseJsonFile(file, function (err, imported) {
-      if (err) return callback(err);
-      writeRawPosts(imported);
-      randomOrder = shuffleArray(imported.map(function (p) { return p.slug; }));
-      callback(null, imported.length);
-    });
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var loaded = extractPostArray(JSON.parse(e.target.result));
+        if (!loaded) {
+          callback("Invalid JSON format (expected an array of posts).");
+          return;
+        }
+        var validPosts = normalizeImportedPosts(loaded, []);
+        if (validPosts.length === 0) {
+          callback("No valid posts found in file.");
+          return;
+        }
+        postsData = validPosts;
+        sortPostsByTime();
+        persistPosts();
+        callback(null, postsData.length);
+      } catch (err) {
+        callback("Error reading JSON: " + err.message);
+      }
+    };
+    reader.readAsText(file);
   }
 
   function appendJSON(file, callback) {
-    parseJsonFile(file, function (err, imported) {
-      if (err) return callback(err);
-      var current = readRawPosts();
-      var bySlug = {};
-      current.forEach(function (p) { bySlug[p.slug] = p; });
-      var added = 0;
-      imported.forEach(function (p) {
-        if (!bySlug[p.slug]) {
-          current.push(p);
-          bySlug[p.slug] = p;
-          added++;
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var loaded = extractPostArray(JSON.parse(e.target.result));
+        if (!loaded) {
+          callback("Invalid JSON format (expected an array of posts).");
+          return;
         }
-      });
-      writeRawPosts(current);
-      callback(null, added, current.length);
-    });
+        var incoming = normalizeImportedPosts(loaded, postsData);
+        if (incoming.length === 0) {
+          callback("No new unique posts found in file (duplicates skipped).");
+          return;
+        }
+        postsData = incoming.concat(postsData);
+        sortPostsByTime();
+        persistPosts();
+        callback(null, incoming.length, postsData.length);
+      } catch (err) {
+        callback("Error reading JSON: " + err.message);
+      }
+    };
+    reader.readAsText(file);
   }
 
-  // Initialize persisted sort mode on load
-  getSortMode();
-
   window.BlogEngine = {
-    parseMarkdown: parseMarkdown,
     getPosts: getPosts,
     getPost: getPost,
     savePost: savePost,
     deletePost: deletePost,
-    getBlogMeta: getBlogMeta,
-    saveBlogMeta: saveBlogMeta,
-    getSortMode: getSortMode,
-    setSortMode: setSortMode,
+    parseMarkdown: parseMarkdown,
     getTheme: getTheme,
     saveTheme: saveTheme,
+    getSortMode: getSortMode,
+    setSortMode: setSortMode,
+    getBlogMeta: getBlogMeta,
+    saveBlogMeta: saveBlogMeta,
     exportJSON: exportJSON,
     importJSON: importJSON,
     appendJSON: appendJSON
