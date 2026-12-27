@@ -12,8 +12,6 @@
     "theme-dark-terminal"
   ];
 
-  var DEFAULT_THEME = "theme-daylight-paper";
-
   var defaultPosts = [
     {
       slug: "welcome-fast-editor",
@@ -21,7 +19,7 @@
       date: "Dec 13, 2026",
       tag: "Notes",
       summary: "No cover banners, no extra summary fields—just enter a title, write your post, and press Ctrl + Enter to publish.",
-      markdown: "No cover banners, no extra summary fields—just enter a title, write your post, and press **Ctrl + Enter** to publish.\n\n## What Changed\n- Separated UI (`index.html`) from data logic (`studio-engine.js`).\n- Added daytime comfort and dark theme variations.\n- Added edge navigation buttons and Add JSON merging."
+      markdown: "No cover banners, no extra summary fields—just enter a title, write your post, and press **Ctrl + Enter** to publish.\n\n## What Changed\n- Separated UI (`index.html`) from data logic (`studio-engine.js`).\n- Added sticky dark theme variations.\n- Added edge navigation buttons and Add JSON merging."
     }
   ];
 
@@ -56,15 +54,12 @@
         return savedTheme;
       }
     } catch (e) {}
-    return DEFAULT_THEME;
+    return "theme-dark-slate";
   }
 
   function saveTheme(themeClass) {
-    var resolved = (themeClass && VALID_THEMES.indexOf(themeClass) !== -1)
-      ? themeClass
-      : DEFAULT_THEME;
     try {
-      window.localStorage.setItem(THEME_KEY, resolved);
+      window.localStorage.setItem(THEME_KEY, themeClass);
     } catch (e) {}
   }
 
@@ -305,10 +300,7 @@
 
   function savePost(entry) {
     var now = Date.now();
-    var chosenTs = (typeof entry.timestamp === "number" && !isNaN(entry.timestamp))
-      ? entry.timestamp
-      : parseTimestamp(entry, now);
-    var chosenDate = entry.date || formatDateDisplay(chosenTs);
+    var today = formatDateDisplay(now);
     var autoSummary = makeAutoSummary(entry.markdown);
 
     if (entry.slug) {
@@ -316,10 +308,11 @@
         if (postsData[i].slug === entry.slug) {
           postsData[i].title = entry.title;
           postsData[i].tag = entry.tag;
-          postsData[i].date = chosenDate;
-          postsData[i].timestamp = chosenTs;
           postsData[i].summary = autoSummary;
           postsData[i].markdown = entry.markdown;
+          if (typeof postsData[i].timestamp !== "number") {
+            postsData[i].timestamp = parseTimestamp(postsData[i], now);
+          }
           break;
         }
       }
@@ -333,8 +326,8 @@
       postsData.unshift({
         slug: slug,
         title: entry.title,
-        date: chosenDate,
-        timestamp: chosenTs,
+        date: today,
+        timestamp: now,
         tag: entry.tag,
         summary: autoSummary,
         markdown: entry.markdown
@@ -350,7 +343,6 @@
     postsData = postsData.filter(function (p) {
       return p.slug !== slug;
     });
-    sortPostsByTime();
     persistPosts();
     return postsData;
   }
